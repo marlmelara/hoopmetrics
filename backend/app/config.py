@@ -10,7 +10,9 @@ class Settings(BaseSettings):
     no env_file config here.
     """
 
-    DATABASE_URL: str = "postgresql+asyncpg://hoopmetrics:hoopmetrics_dev@localhost:5432/hoopmetrics"
+    DATABASE_URL: str = (
+        "postgresql+asyncpg://hoopmetrics:hoopmetrics_dev@localhost:5432/hoopmetrics"
+    )
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Connection pool bounds — tuned during load testing (Phase 4)

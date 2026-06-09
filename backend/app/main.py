@@ -1,9 +1,11 @@
 import logging
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.cache import redis_client
 from app.database import engine
@@ -16,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):  # noqa: ARG001
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:  # noqa: ARG001
     """Startup/shutdown lifecycle for the FastAPI app.
 
     Using lifespan instead of on_event decorators — on_event is deprecated
@@ -59,9 +61,7 @@ async def health_check() -> dict[str, Any]:
     # DB check — borrow a connection from the pool
     try:
         async with engine.connect() as conn:
-            await conn.execute(
-                __import__("sqlalchemy").text("SELECT 1")
-            )
+            await conn.execute(text("SELECT 1"))
         status["database"] = "connected"
     except Exception:
         status["database"] = "disconnected"

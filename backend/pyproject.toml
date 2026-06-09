@@ -29,6 +29,11 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.wheel]
+# Project is named "hoopmetrics" but the package directory is "app" —
+# hatchling can't auto-detect that mismatch, so we point it explicitly.
+packages = ["app"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

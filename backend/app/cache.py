@@ -1,5 +1,5 @@
 import logging
-from typing import Any
+from typing import Any, cast
 
 import redis.asyncio as redis
 
@@ -16,7 +16,9 @@ redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
 async def cache_get(key: str) -> str | None:
     """Fetch a cached value. Returns None on miss or Redis failure."""
     try:
-        return await redis_client.get(key)
+        # redis-py's stubs say bytes | str because they can't see that
+        # decode_responses=True guarantees str — cast documents that invariant.
+        return cast("str | None", await redis_client.get(key))
     except redis.RedisError:
         logger.warning("Redis read failed for key=%s", key, exc_info=True)
         return None
