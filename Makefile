@@ -1,4 +1,7 @@
-.PHONY: dev down test lint typecheck migrate ingest
+.PHONY: dev down clean test lint typecheck migrate ingest ingest-pbp
+
+# Host-side tooling runs from the backend venv (mirrors what CI installs).
+PY := .venv/bin/python
 
 # Bring up the full local stack (Postgres + Redis + backend with hot-reload)
 dev:
@@ -14,20 +17,24 @@ clean:
 
 # Run the test suite against a real Postgres instance
 test:
-	cd backend && python -m pytest tests/ -v
+	cd backend && $(PY) -m pytest tests/ -v
 
 # Lint + format check
 lint:
-	cd backend && python -m ruff check . && python -m ruff format --check .
+	cd backend && $(PY) -m ruff check . && $(PY) -m ruff format --check .
 
 # Static type checking
 typecheck:
-	cd backend && python -m mypy app/
+	cd backend && $(PY) -m mypy app/
 
 # Run Alembic migrations
 migrate:
-	cd backend && python -m alembic upgrade head
+	cd backend && $(PY) -m alembic upgrade head
 
-# Run the NBA data ingestion pipeline
+# Core NBA ingestion: games, team/player stats, enrichment, aggregates
 ingest:
-	cd backend && python -m app.ingestion.ingest
+	cd backend && $(PY) -m app.ingestion.ingest
+
+# Play-by-play backfill (long-running, resumable — safe to interrupt)
+ingest-pbp:
+	cd backend && $(PY) -m app.ingestion.ingest --pbp-only
