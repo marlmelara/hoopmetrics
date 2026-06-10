@@ -49,3 +49,9 @@ select = ["E", "F", "I", "N", "UP", "B", "SIM", "TCH"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# nba_api ships no type stubs. Its returns are treated as Any and we cast
+# at the fetcher boundary — the rest of the pipeline stays strictly typed.
+module = "nba_api.*"
+ignore_missing_imports = true
